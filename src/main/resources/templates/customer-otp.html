@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Customer Verification | ShopEase</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+<style>
+:root {
+  --primary: #5a67ff;
+  --primary-dark: #4c51d4;
+  --secondary: #7b2cbf;
+  --light: #f4f6fb;
+  --dark: #1a1a2e;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --gray: #6b7280;
+  --shadow: 0 10px 25px rgba(0,0,0,0.08);
+  --gradient: linear-gradient(135deg, #5a67ff, #7b2cbf);
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Poppins",sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  background:linear-gradient(to right,#eef2ff,#f8fafc);
+}
+
+/* Navbar */
+.navbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:1rem 5%;
+  backdrop-filter:blur(10px);
+  background:rgba(255,255,255,0.8);
+  border-bottom:1px solid #eee;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+}
+
+.logo img{
+  height:40px;
+  margin-right:10px;
+}
+
+.logo h1{
+  font-size:1.7rem;
+  background:var(--gradient);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+/* Buttons */
+.nav-btn{
+  border-radius:30px;
+  padding:10px 22px;
+  font-size:0.95rem;
+  cursor:pointer;
+  border:none;
+}
+
+.login-btn{
+  border:2px solid var(--primary);
+  background:transparent;
+  color:var(--primary);
+}
+
+.register-btn{
+  background:var(--gradient);
+  color:#fff;
+}
+
+/* OTP Card */
+.otp-container{
+  max-width:420px;
+  margin:60px auto;
+  background:rgba(255,255,255,0.9);
+  backdrop-filter:blur(12px);
+  border-radius:16px;
+  padding:40px;
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+
+.otp-icon{
+  font-size:3.5rem;
+  margin-bottom:15px;
+  color:var(--primary);
+}
+
+.otp-header h2{
+  font-size:1.8rem;
+}
+
+.otp-header p{
+  color:var(--gray);
+  font-size:0.95rem;
+}
+
+/* Input */
+.otp-input{
+  width:100%;
+  padding:15px;
+  margin-top:20px;
+  font-size:1.3rem;
+  letter-spacing:10px;
+  border-radius:12px;
+  border:1px solid #ddd;
+  text-align:center;
+}
+
+.otp-input:focus{
+  outline:none;
+  border-color:var(--primary);
+  box-shadow:0 0 0 4px rgba(90,103,255,0.1);
+}
+
+/* Button */
+.submit-button{
+  margin-top:20px;
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:30px;
+  background:var(--gradient);
+  color:#fff;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.submit-button:hover{
+  transform:scale(1.03);
+}
+
+/* Timer */
+.timer{
+  margin-top:15px;
+  font-size:0.9rem;
+  color:var(--gray);
+}
+
+.timer span{
+  color:var(--primary);
+  font-weight:600;
+}
+
+/* Resend */
+.resend-link{
+  display:none;
+  margin-top:15px;
+  color:var(--primary);
+  text-decoration:none;
+}
+
+/* Footer */
+.footer{
+  margin-top:auto;
+  background:#0f172a;
+  color:#fff;
+  text-align:center;
+  padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="logo">
+    <img src="/images/logo.png">
+    <h1>ShopEase</h1>
+  </div>
+  <div>
+    <a href="/login"><button class="nav-btn login-btn">Login</button></a>
+  </div>
+</nav>
+
+<!-- OTP -->
+<div class="otp-container">
+  <div class="otp-icon">
+    <i class="fas fa-user-check"></i>
+  </div>
+
+  <div class="otp-header">
+    <h2>Verify Your Account</h2>
+    <p>Enter the OTP sent to your email</p>
+  </div>
+
+  <form action="/customer/otp" method="post">
+    <input type="text" name="otp" class="otp-input" maxlength="6" placeholder="------" required>
+    <button class="submit-button">Verify</button>
+  </form>
+
+  <div class="timer">
+    Time left: <span id="countdown">02:00</span>
+  </div>
+
+  <a href="#" id="resendLink" class="resend-link">Resend OTP</a>
+</div>
+
+<footer class="footer">
+  <p>© 2025 ShopEase. All Rights Reserved.</p>
+</footer>
+
+<script>
+let timeLeft = 120;
+const countdown = document.getElementById("countdown");
+const resendLink = document.getElementById("resendLink");
+
+const timer = setInterval(()=>{
+  let min = Math.floor(timeLeft/60);
+  let sec = timeLeft%60;
+  sec = sec < 10 ? "0"+sec : sec;
+
+  countdown.textContent = `${min}:${sec}`;
+
+  if(timeLeft<=0){
+    clearInterval(timer);
+    countdown.textContent="00:00";
+    resendLink.style.display="block";
+  }
+  timeLeft--;
+},1000);
+</script>
+
+</body>
+</html>
